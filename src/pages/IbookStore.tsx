@@ -1,295 +1,185 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowDownRight,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Bell,
+  Bookmark,
   BookOpen,
-  Check,
+  ChevronRight,
+  Grid2X2,
   Headphones,
+  Home,
   Instagram,
   MapPin,
-  Menu,
   Search,
+  ShoppingBag,
+  Star,
+  UserRound,
   X,
 } from "lucide-react";
 import "@/styles/ibook.css";
 
+type Screen = "home" | "explore" | "book-info";
 type Book = {
   id: string;
   title: string;
   author: string;
-  category: string;
-  cover: string;
-  note: string;
-  type: string;
+  image: string;
+  price: string;
+};
+type InfoTab = "Synopsis" | "Details" | "Author" | "Review";
+
+const bookInfo: Book = {
+  id: "homeric-hymns",
+  title: "The Homeric Hymns",
+  author: "Michael Crudden",
+  image: "homeric-hymns.jpg",
+  price: "₹757",
 };
 
-const books: Book[] = [
-  {
-    id: "qonuniyatlar",
-    title: "Bandalar hayotida ilohiy qonuniyatlar",
-    author: "iBook tavsiyasi",
-    category: "Ma’rifiy",
-    cover: "cover-olive",
-    note: "Hayot, niyat va inson qalbi haqida o‘ylashga chorlaydigan asar.",
-    type: "Tavsiya etiladi",
-  },
-  {
-    id: "utkan-kunlar",
-    title: "O‘tkan kunlar",
-    author: "Abdulla Qodiriy",
-    category: "Badiiy",
-    cover: "cover-terracotta",
-    note: "O‘zbek adabiyotining sevimli klassik romani.",
-    type: "O‘zbek adabiyoti",
-  },
-  {
-    id: "dunyoning-ishlari",
-    title: "Dunyoning ishlari",
-    author: "O‘tkir Hoshimov",
-    category: "Badiiy",
-    cover: "cover-blue",
-    note: "Mehr, xotira va ona siymosi haqidagi samimiy qissalar.",
-    type: "Ko‘p o‘qilgan",
-  },
-  {
-    id: "mehrobdan-chayon",
-    title: "Mehrobdan chayon",
-    author: "Abdulla Qodiriy",
-    category: "Tarixiy",
-    cover: "cover-gold",
-    note: "Tarixiy muhit va insoniy tuyg‘ularni birlashtirgan roman.",
-    type: "Klassika",
-  },
-  {
-    id: "ufq",
-    title: "Ufq",
-    author: "Said Ahmad",
-    category: "Tarixiy",
-    cover: "cover-plum",
-    note: "O‘zbek xalqining sinovli davrlari va matonati haqida.",
-    type: "O‘zbek adabiyoti",
-  },
-  {
-    id: "alkimyogar",
-    title: "Alkimyogar",
-    author: "Paulo Koelo",
-    category: "Badiiy",
-    cover: "cover-sand",
-    note: "Orzular sari yo‘l va o‘z taqdirini topish haqidagi qissa.",
-    type: "Jahon adabiyoti",
-  },
+const marketBooks: Book[] = [
+  { id: "republic", title: "The Republic", author: "Plato", image: "the-republic.jpg", price: "₹285" },
+  { id: "ancient-world", title: "Ancient World", author: "Susan Wise Bauer", image: "ancient-world.jpg", price: "₹2,598" },
+  { id: "allegory", title: "Allegory of Cave", author: "Plato", image: "allegory-of-cave.jpg", price: "₹549" },
+  bookInfo,
 ];
 
-const categories = ["Barchasi", "Badiiy", "Ma’rifiy", "Tarixiy"];
+const popularBooks = [
+  { title: "History of the Ancient World’s Society", author: "Dr. Tikendranath Sarkar", rating: 5, reviews: "50 Ratings", cover: "popular-cover-one" },
+  { title: "Magic in the Ancient Greek World: 4", author: "Derek Collins", rating: 4, reviews: "80 Ratings", cover: "popular-cover-two" },
+  { title: "A History of Babylon, 2200 BC - AD 75", author: "Paul-Alain Beaulieu", rating: 4, reviews: "120 Ratings", cover: "popular-cover-three" },
+  { title: "The History of the Ancient World", author: "Susan Wise Bauer", rating: 5, reviews: "90 Ratings", cover: "popular-cover-four" },
+];
+
+const categories = ["🔥 Trending", "❤️ Romance", "👶 Children"];
 const instagramUrl = "https://www.instagram.com/ibook.uz/";
 const youtubeUrl = "https://youtu.be/xSzR3ebUc5c?si=W3T5KNne8nTToiv9";
 const logoUrl = `${import.meta.env.BASE_URL}ibook-logo.jpg`;
+const bookImage = (filename: string) => `${import.meta.env.BASE_URL}books/${filename}`;
+const synopsis = "‘With fair-tressed Demeter, the sacred goddess, my song begins. With herself and her slim-ankled daughter, whom Aidoneus once abducted…’ Most people are familiar, at least by repute, with the two great epics of Homer, the Iliad and the Odyssey, but few are aware that other poems survive that were attributed to Homer in ancient times. The Homeric Hymns are now known to be the work of various poets working in the same tradition, probably during the seventh and sixth centuries BC.";
 
 export function IbookStore() {
-  const [category, setCategory] = useState("Barchasi");
+  const [screen, setScreen] = useState<Screen>("home");
+  const [activeCategory, setActiveCategory] = useState(categories[0]);
   const [search, setSearch] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
-  const [copiedLocation, setCopiedLocation] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<InfoTab>("Synopsis");
+  const [readerOpen, setReaderOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  const filteredBooks = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("uz");
-    return books.filter((book) => {
-      const matchesCategory = category === "Barchasi" || book.category === category;
-      const matchesSearch = !query || `${book.title} ${book.author} ${book.category}`.toLocaleLowerCase("uz").includes(query);
-      return matchesCategory && matchesSearch;
-    });
-  }, [category, search]);
+  const visibleBooks = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("en");
+    if (activeCategory !== categories[0]) return [];
+    return marketBooks.filter((book) => !query || `${book.title} ${book.author}`.toLocaleLowerCase("en").includes(query));
+  }, [activeCategory, search]);
 
-  const closeMenu = () => setMenuOpen(false);
-
-  const copyAddress = async (label: string, address: string) => {
-    try {
-      await navigator.clipboard.writeText(address);
-      setCopiedLocation(label);
-      window.setTimeout(() => setCopiedLocation(""), 1800);
-    } catch {
-      window.open(`https://maps.google.com/?q=${encodeURIComponent(address)}`, "_blank", "noopener,noreferrer");
-    }
+  const showBookInfo = () => {
+    setActiveTab("Synopsis");
+    setScreen("book-info");
   };
 
   return (
     <div className="ibook-site">
       <div className="ibook-topline">
         <span>Kitoblar fikrlashni o‘zgartiradi.</span>
-        <a href={instagramUrl} target="_blank" rel="noreferrer">
-          <Instagram size={14} aria-hidden="true" /> Instagram’da 150 ming kuzatuvchi <ArrowUpRight size={13} aria-hidden="true" />
-        </a>
+        <a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={14} aria-hidden="true" /> 150K Instagram <ArrowUpRight size={13} aria-hidden="true" /></a>
       </div>
 
       <header className="ibook-header">
-        <a className="ibook-brand" href="#top" aria-label="iBook bosh sahifa" onClick={closeMenu}>
-          <img src={logoUrl} alt="iBook kitob do‘koni logotipi" />
-        </a>
-        <nav className={menuOpen ? "ibook-nav is-open" : "ibook-nav"} aria-label="Asosiy navigatsiya">
-          <a href="#katalog" onClick={closeMenu}>Kitoblar</a>
-          <a href="#audio" onClick={closeMenu}>Audiokitoblar</a>
-          <a href="#manzillar" onClick={closeMenu}>Do‘konlarimiz</a>
-          <a href="#biz-haqimizda" onClick={closeMenu}>Biz haqimizda</a>
+        <a className="ibook-brand" href="#top" aria-label="iBook bosh sahifa" onClick={() => setScreen("home")}><img src={logoUrl} alt="iBook" /></a>
+        <nav className="ibook-nav" aria-label="Asosiy menyu">
+          <button type="button" className={screen === "home" ? "nav-choice is-current" : "nav-choice"} onClick={() => setScreen("home")}>Home</button>
+          <button type="button" className={screen === "explore" ? "nav-choice is-current" : "nav-choice"} onClick={() => setScreen("explore")}>Explore Market</button>
+          {screen === "book-info" && <button type="button" className="nav-choice is-current" onClick={showBookInfo}>Book Info</button>}
         </nav>
         <div className="ibook-header-actions">
-          <a className="ibook-instagram-link" href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram profiliga o‘tish">
-            <Instagram size={19} aria-hidden="true" />
-          </a>
-          <a className="ibook-header-cta" href="#manzillar">Manzilni topish <ArrowUpRight size={15} aria-hidden="true" /></a>
-          <button className="ibook-menu-button" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Menyuni yopish" : "Menyuni ochish"} aria-expanded={menuOpen}>
-            {menuOpen ? <X size={21} /> : <Menu size={21} />}
-          </button>
+          {searchOpen && <label className="header-search"><span className="sr-only">Kitob qidirish</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search books" autoFocus /><button type="button" onClick={() => { setSearch(""); setSearchOpen(false); }} aria-label="Qidiruvni yopish"><X size={15} /></button></label>}
+          <button className="icon-button header-search-toggle" type="button" aria-label="Qidirish" onClick={() => { setSearchOpen((open) => !open); setScreen("explore"); }}><Search size={18} aria-hidden="true" /></button>
+          <button className="icon-button" type="button" aria-label="Bildirishnomalar"><Bell size={17} aria-hidden="true" /></button>
+          <button className="icon-button saved-toggle" type="button" aria-label={saved ? "Saqlanganlardan olib tashlash" : "Sevimlilarga saqlash"} onClick={() => setSaved((value) => !value)}><Bookmark size={17} fill={saved ? "currentColor" : "none"} aria-hidden="true" /></button>
+          <a className="ibook-header-cta" href={instagramUrl} target="_blank" rel="noreferrer"><ShoppingBag size={15} aria-hidden="true" /> Buy books</a>
         </div>
       </header>
 
-      <main id="top">
-        <section className="ibook-hero ibook-wrap">
-          <div className="ibook-hero-copy">
-            <p className="ibook-eyebrow"><span className="eyebrow-line" /> Toshkentdagi kitob do‘koni</p>
-            <h1>Har bir kitobda <em>yangi bir olam.</em></h1>
-            <p className="ibook-hero-description">O‘zingiz izlagan asarni toping, yangi fikrlar bilan tanishing. Bizning kitoblar fikrlashni o‘zgartiradi.</p>
-            <div className="ibook-hero-actions">
-              <a className="ibook-button ibook-button-dark" href="#katalog">Kitoblarni ko‘rish <ArrowRight size={17} aria-hidden="true" /></a>
-              <a className="ibook-button ibook-button-light" href="#audio"><Headphones size={17} aria-hidden="true" /> Audiokitob tinglash</a>
-            </div>
-            <div className="ibook-hero-social-proof">
-              <div className="social-stacked-avatars" aria-hidden="true"><span>i</span><span>B</span><span>+</span></div>
-              <p><strong>150 mingdan ortiq</strong><br />kitobsevar iBook bilan</p>
-            </div>
-          </div>
+      <main id="top" className="ibook-wrap ibook-app-content">
+        {screen === "home" && (
+          <section className="home-screen" aria-labelledby="home-heading">
+            <div className="page-title-row"><div><span className="screen-kicker">TANLANGAN KITOBLAR</span><h1 id="home-heading">Good books, <em>good thoughts.</em></h1></div><button className="round-arrow" type="button" onClick={() => setScreen("explore")} aria-label="Explore Market"><ArrowRight size={18} /></button></div>
+            <article className="featured-book">
+              <div className="featured-image"><img src={bookImage("food-in-ancient-world.jpg")} alt="Qadimgi dunyo taomlari tasvirlangan kitob rasmi" /><span className="featured-badge"><Headphones size={12} /> AUDIOBOOK</span><button className="feature-bookmark" type="button" aria-label="Sevimlilarga saqlash" onClick={() => setSaved((value) => !value)}><Bookmark size={17} fill={saved ? "currentColor" : "none"} /></button></div>
+              <div className="featured-details"><div className="featured-copy"><span>EDITOR’S CHOICE · HISTORY</span><h2>Food in the Ancient World from A to Z</h2><p>By Andrew Dalby</p></div><div className="featured-listen"><a href={youtubeUrl} target="_blank" rel="noreferrer" aria-label="15 soatlik audiokitobni tinglash"><span className="listen-play"><Headphones size={15} /></span><span><strong>15h Listen</strong><small>Audio edition</small></span><ArrowUpRight size={16} /></a></div></div>
+            </article>
 
-          <div className="ibook-hero-art" aria-label="iBook tavsiya qilgan kitob">
-            <div className="hero-art-orbit orbit-one" />
-            <div className="hero-art-orbit orbit-two" />
-            <div className="hero-art-note">HAFTA<br />TAVSIYASI</div>
-            <div className="hero-book-wrap">
-              <div className="hero-book-cover">
-                <span className="hero-cover-small">IBOOK TANLOVI</span>
-                <span className="hero-cover-rule" />
-                <span className="hero-cover-title">Bandalar<br />hayotida<br /><i>ilohiy</i><br />qonuniyatlar</span>
-                <span className="hero-cover-mark">ibook</span>
+            <div className="subsection-heading"><div><span className="screen-kicker">READERS’ PICKS</span><h2>Popular Books</h2></div><button type="button" className="view-all" onClick={() => setScreen("explore")}>Explore all <ChevronRight size={15} /></button></div>
+            <div className="popular-list">
+              {popularBooks.map((book) => (
+                <article className="popular-row" key={book.title}>
+                  <span className={`popular-thumb ${book.cover}`}><BookOpen size={17} aria-hidden="true" /></span>
+                  <span className="popular-copy"><strong>{book.title}</strong><small>{book.author}</small><span className="popular-rating">{Array.from({ length: 5 }, (_, index) => <Star key={index} size={10} fill={index < book.rating ? "currentColor" : "none"} />)} <small>{book.reviews}</small></span></span>
+                </article>
+              ))}
+            </div>
+
+            <div className="home-bottom-callout"><div className="callout-icon"><BookOpen size={17} /></div><div><strong>Yangi asar izlayapsizmi?</strong><span>Explore Market’dan o‘zingizga mos kitob toping.</span></div><button type="button" onClick={() => setScreen("explore")} aria-label="Explore Market"><ArrowRight size={17} /></button></div>
+          </section>
+        )}
+
+        {screen === "explore" && (
+          <section className="explore-screen" aria-labelledby="explore-heading">
+            <div className="page-title-row explore-title-row"><div><span className="screen-kicker">SIZ UCHUN SARALANDI</span><h1 id="explore-heading">Explore Market</h1></div><a className="text-link" href={instagramUrl} target="_blank" rel="noreferrer">iBook Instagram <ArrowUpRight size={14} /></a></div>
+            <div className="category-chips" role="group" aria-label="Kitob toifasi">{categories.map((item) => <button type="button" key={item} className={activeCategory === item ? "category-chip is-active" : "category-chip"} onClick={() => setActiveCategory(item)} aria-pressed={activeCategory === item}>{item}</button>)}</div>
+            {search && <p className="search-summary">“{search}” bo‘yicha {visibleBooks.length} ta kitob</p>}
+            <div className="market-grid">
+              {visibleBooks.map((book) => (
+                <article className="market-book-card" key={book.id}>
+                  {book.id === "homeric-hymns" ? <button className="market-art" type="button" onClick={showBookInfo} aria-label={`${book.title} kitob ma’lumoti`}><img src={bookImage(book.image)} alt={`${book.title} uchun rasm`} /><span className="market-audio-mark"><Headphones size={13} /></span></button> : <div className="market-art"><img src={bookImage(book.image)} alt={`${book.title} uchun rasm`} /></div>}
+                  <div className="market-card-copy">{book.id === "homeric-hymns" ? <button type="button" className="market-title" onClick={showBookInfo}>{book.title}</button> : <span className="market-title">{book.title}</span>}<span className="market-author">By {book.author}</span><div className="market-buy-row"><strong>{book.price}</strong><a href={instagramUrl} target="_blank" rel="noreferrer" className="buy-button">Buy</a></div></div>
+                </article>
+              ))}
+            </div>
+            {visibleBooks.length === 0 && <div className="empty-search"><Search size={20} /><p>{search ? "Kitob topilmadi. Boshqa nom bilan qidirib ko‘ring." : "Bu bo‘lim uchun kitoblar tez orada qo‘shiladi."}</p></div>}
+            <div className="market-note"><span><BookOpen size={16} /></span><p>Kitoblarning mavjudligini va buyurtma tafsilotlarini <a href={instagramUrl} target="_blank" rel="noreferrer">iBook Instagram</a> sahifasidan aniqlang.</p></div>
+          </section>
+        )}
+
+        {screen === "book-info" && (
+          <section className="book-info-screen" aria-labelledby="book-info-heading">
+            <div className="book-info-topline"><button type="button" className="back-button" onClick={() => setScreen("explore")}><ArrowLeft size={17} /> <span>Explore Market</span></button><span className="screen-kicker">BOOK INFO</span><button className="icon-button detail-bookmark" type="button" onClick={() => setSaved((value) => !value)} aria-label={saved ? "Sevimlilardan olib tashlash" : "Sevimlilarga saqlash"}><Bookmark size={19} fill={saved ? "currentColor" : "none"} /></button></div>
+            <div className="book-info-layout">
+              <div className="detail-art-wrap"><img className="detail-art" src={bookImage(bookInfo.image)} alt="The Homeric Hymns kitobidagi tasvir" /><span className="detail-art-caption"><Headphones size={14} /> AUDIOBOOK · CLASSICS</span></div>
+              <div className="book-information">
+                <div className="book-name-price"><div><span className="screen-kicker">ANCIENT GREEK LITERATURE</span><h1 id="book-info-heading">The Homeric Hymns</h1><p className="book-byline">By <strong>Michael Crudden</strong></p></div><strong className="book-price">₹757</strong></div>
+                <div className="book-facts"><div><span>Released</span><strong>2021</strong></div><div><span>Part</span><strong>16</strong></div><div><span>Pages</span><strong>340</strong></div></div>
+                <div className="detail-tabs" role="tablist" aria-label="Kitob tafsilotlari">{(["Synopsis", "Details", "Author", "Review"] as InfoTab[]).map((tab) => <button role="tab" type="button" key={tab} className={activeTab === tab ? "detail-tab is-active" : "detail-tab"} aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)}>{tab}</button>)}</div>
+                <div className="detail-tab-content" role="tabpanel">
+                  {activeTab === "Synopsis" && <p>{synopsis}</p>}
+                  {activeTab === "Details" && <p>Released in 2021 · 16 parts · 340 pages. A collection of ancient Greek hymns traditionally associated with Homer.</p>}
+                  {activeTab === "Author" && <p><strong>Michael Crudden</strong> is the editor and translator credited for this edition of The Homeric Hymns.</p>}
+                  {activeTab === "Review" && <p>Reviews for this edition are not listed yet. Visit iBook to ask about the book or share your thoughts after reading.</p>}
+                </div>
+                <div className="book-actions"><button className="start-reading" type="button" onClick={() => setReaderOpen(true)}><BookOpen size={15} /> Start Reading</button><a className="play-audio" href={youtubeUrl} target="_blank" rel="noreferrer"><Headphones size={15} /> Play Audio <ArrowUpRight size={13} /></a></div>
               </div>
             </div>
-            <div className="hero-audio-card" id="audio">
-              <div className="audio-icon"><Headphones size={18} aria-hidden="true" /></div>
-              <div className="audio-card-copy"><span>Audio lavha</span><strong>Yangi fikrni tinglang</strong></div>
-              <div className="audio-wave" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
-              <a className="audio-play-button" href={youtubeUrl} target="_blank" rel="noreferrer" aria-label="YouTube’da audiokitobni tinglash"><ArrowUpRight size={17} aria-hidden="true" /></a>
-            </div>
-            <p className="hero-art-caption">Yangi sahifa. Yangi fikr.</p>
-          </div>
-        </section>
-
-        <section className="ibook-stat-strip ibook-wrap" id="biz-haqimizda" aria-label="iBook haqida">
-          <div className="ibook-stat-intro"><span>iBook haqida</span><p>Kitobsevarlar uchun iliq manzil.</p></div>
-          <div className="ibook-stat"><strong>150K<span>+</span></strong><span>Instagram kuzatuvchilari</span></div>
-          <div className="ibook-stat"><strong>02</strong><span>Toshkentdagi do‘kon</span></div>
-          <a className="ibook-stat-link" href={instagramUrl} target="_blank" rel="noreferrer">Bizni kuzating <ArrowUpRight size={16} aria-hidden="true" /></a>
-        </section>
-
-        <section className="ibook-catalog-section" id="katalog">
-          <div className="ibook-wrap">
-            <div className="section-heading-row">
-              <div>
-                <p className="ibook-eyebrow"><span className="eyebrow-line" /> Tanlangan asarlar</p>
-                <h2>O‘qishga arzigulik <em>kitoblar.</em></h2>
-              </div>
-              <a className="ibook-text-link desktop-only" href={instagramUrl} target="_blank" rel="noreferrer">To‘liq katalogni Instagram’da ko‘ring <ArrowUpRight size={15} aria-hidden="true" /></a>
-            </div>
-
-            <div className="catalog-tools">
-              <div className="category-list" role="group" aria-label="Kitob turini tanlang">
-                {categories.map((item) => (
-                  <button className={category === item ? "category-chip is-active" : "category-chip"} key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item}>{item}</button>
-                ))}
-              </div>
-              <label className="book-search"><Search size={17} aria-hidden="true" /><span className="sr-only">Kitob qidirish</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Kitob yoki muallifni qidiring" /></label>
-            </div>
-
-            {filteredBooks.length > 0 ? (
-              <div className="book-grid">
-                {filteredBooks.map((book, index) => (
-                  <article className="book-card" key={book.id}>
-                    <button className={`book-cover ${book.cover}`} type="button" onClick={() => setSelectedBook(book)} aria-label={`${book.title} haqida`}>
-                      <span className="book-cover-top">iBOOK · KITOBLAR</span>
-                      <span className="book-cover-ornament" aria-hidden="true"><i /><i /><i /></span>
-                      <span className="book-cover-title">{book.title}</span>
-                      <span className="book-cover-author">{book.author}</span>
-                      <span className="book-cover-stamp">{String(index + 1).padStart(2, "0")}</span>
-                    </button>
-                    <div className="book-card-info">
-                      <div className="book-card-meta"><span>{book.category}</span><span className="book-card-dot" /><span>{book.type}</span></div>
-                      <h3>{book.title}</h3>
-                      <p>{book.author}</p>
-                      <button className="book-card-link" type="button" onClick={() => setSelectedBook(book)}>Batafsil <ArrowRight size={15} aria-hidden="true" /></button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="no-books"><BookOpen size={23} aria-hidden="true" /><p>Bu so‘rov bo‘yicha kitob topilmadi.</p><button type="button" onClick={() => { setSearch(""); setCategory("Barchasi"); }}>Qidiruvni tozalash</button></div>
-            )}
-
-            <a className="ibook-text-link mobile-only" href={instagramUrl} target="_blank" rel="noreferrer">To‘liq katalogni Instagram’da ko‘ring <ArrowUpRight size={15} aria-hidden="true" /></a>
-          </div>
-        </section>
-
-        <section className="ibook-audio-promo ibook-wrap">
-          <div className="audio-promo-visual"><span className="audio-promo-record record-back" /><span className="audio-promo-record record-front"><Headphones size={40} aria-hidden="true" /></span><span className="audio-promo-spark">✳</span></div>
-          <div className="audio-promo-copy">
-            <p className="ibook-eyebrow"><span className="eyebrow-line" /> Quloqchin taqing</p>
-            <h2>Yaxshi kitob <em>hamroh bo‘lsin.</em></h2>
-            <p>iBook sahifasida audiokitoblar va audio lavhalar bilan tanishing. Sevimli asaringizni yo‘lda ham tinglang.</p>
-            <a className="ibook-button ibook-button-dark" href={youtubeUrl} target="_blank" rel="noreferrer">Audio lavhani tinglash <ArrowUpRight size={16} aria-hidden="true" /></a>
-          </div>
-          <div className="audio-promo-index">iB<br />01</div>
-        </section>
-
-        <section className="ibook-locations" id="manzillar">
-          <div className="ibook-wrap">
-            <div className="section-heading-row location-heading">
-              <div><p className="ibook-eyebrow"><span className="eyebrow-line" /> Sizga yaqin</p><h2>Bizning <em>manzillar.</em></h2></div>
-              <p className="location-heading-note">Kitoblarni qo‘lingizga olib ko‘rish uchun do‘konlarimizga tashrif buyuring.</p>
-            </div>
-            <div className="location-grid">
-              <article className="location-card">
-                <div className="location-card-top"><span className="location-index">01 / CHILONZOR</span><span className="location-pin"><MapPin size={18} aria-hidden="true" /></span></div>
-                <h3>Chilonzor</h3><p>Shuhrat chorrahasi</p>
-                <button type="button" onClick={() => copyAddress("chilonzor", "Chilonzor, Shuhrat chorrahasi, Toshkent")} className="location-action">{copiedLocation === "chilonzor" ? <><Check size={15} /> Manzil nusxalandi</> : <>Manzilni nusxalash <ArrowDownRight size={16} /></>}</button>
-              </article>
-              <article className="location-card">
-                <div className="location-card-top"><span className="location-index">02 / CHORSU</span><span className="location-pin"><MapPin size={18} aria-hidden="true" /></span></div>
-                <h3>Chorsu</h3><p>Toshkent kitob markazi</p>
-                <button type="button" onClick={() => copyAddress("chorsu", "Chorsu, Toshkent kitob markazi, Toshkent")} className="location-action">{copiedLocation === "chorsu" ? <><Check size={15} /> Manzil nusxalandi</> : <>Manzilni nusxalash <ArrowDownRight size={16} /></>}</button>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section className="ibook-instagram-cta ibook-wrap">
-          <div className="instagram-cta-icon"><Instagram size={22} aria-hidden="true" /></div>
-          <div><span>Yangilik va tavsiyalar</span><h2>iBook’ni Instagram’da kuzating.</h2></div>
-          <a className="ibook-button ibook-button-light" href={instagramUrl} target="_blank" rel="noreferrer">@ibook.uz <ArrowUpRight size={16} aria-hidden="true" /></a>
-        </section>
+            <div className="detail-shop-note"><span><MapPin size={15} /></span><p>Find this book at our Tashkent stores or message <a href={instagramUrl} target="_blank" rel="noreferrer">@ibook.uz</a> to check availability.</p></div>
+          </section>
+        )}
       </main>
 
       <footer className="ibook-footer ibook-wrap">
-        <a href="#top" className="footer-brand"><img src={logoUrl} alt="iBook" /></a>
-        <p>Kitoblar fikrlashni o‘zgartiradi.</p>
-        <span>© {new Date().getFullYear()} iBook Uzbekistan</span>
+        <div className="footer-locations"><MapPin size={14} /><span>Chilonzor, Shuhrat chorrahasi</span><i /> <span>Chorsu, Toshkent kitob markazi</span></div>
+        <a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={15} /> @ibook.uz <ArrowUpRight size={13} /></a>
       </footer>
 
-      {selectedBook && (
-        <div className="book-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedBook(null); }}>
-          <section className="book-dialog" role="dialog" aria-modal="true" aria-labelledby="book-dialog-title">
-            <button className="dialog-close" type="button" aria-label="Yopish" onClick={() => setSelectedBook(null)}><X size={20} aria-hidden="true" /></button>
-            <div className={`dialog-cover ${selectedBook.cover}`}><span>iBOOK · {selectedBook.category}</span><strong>{selectedBook.title}</strong><small>{selectedBook.author}</small></div>
-            <div className="dialog-copy"><p className="ibook-eyebrow"><span className="eyebrow-line" /> {selectedBook.type}</p><h2 id="book-dialog-title">{selectedBook.title}</h2><p className="dialog-author">{selectedBook.author}</p><p className="dialog-description">{selectedBook.note}</p><p className="dialog-stock-note">Mavjudligi va nashri haqida iBook do‘konlaridan so‘rang.</p><a className="ibook-button ibook-button-dark" href={instagramUrl} target="_blank" rel="noreferrer">Instagram’da so‘rash <ArrowUpRight size={16} aria-hidden="true" /></a></div>
-          </section>
-        </div>
-      )}
+      <nav className="mobile-bottom-nav" aria-label="Pastki navigatsiya">
+        <button type="button" className={screen === "home" ? "bottom-nav-item is-active" : "bottom-nav-item"} onClick={() => setScreen("home")}><Home size={18} /><span>Home</span></button>
+        <button type="button" className={screen === "explore" ? "bottom-nav-item is-active" : "bottom-nav-item"} onClick={() => setScreen("explore")}><Grid2X2 size={18} /><span>Explore</span></button>
+        <button type="button" className="bottom-nav-item" onClick={() => { setSaved((value) => !value); setScreen("explore"); }}><Bookmark size={18} fill={saved ? "currentColor" : "none"} /><span>Saved</span></button>
+        <a className="bottom-nav-item" href={instagramUrl} target="_blank" rel="noreferrer"><UserRound size={18} /><span>Profile</span></a>
+      </nav>
+
+      {readerOpen && <div className="reader-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setReaderOpen(false); }}><section className="reader-modal" role="dialog" aria-modal="true" aria-labelledby="reader-title"><button className="reader-close" type="button" onClick={() => setReaderOpen(false)} aria-label="O‘qish oynasini yopish"><X size={18} /></button><span className="screen-kicker">READING PREVIEW · PART 01</span><h2 id="reader-title">The Homeric Hymns</h2><p>{synopsis}</p><div className="reader-progress"><span /><small>Preview</small></div><a href={instagramUrl} target="_blank" rel="noreferrer">To‘liq nashr haqida so‘rash <ArrowUpRight size={14} /></a></section></div>}
+
     </div>
   );
 }
