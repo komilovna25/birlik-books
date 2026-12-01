@@ -57,9 +57,9 @@
 .round-arrow { width: 34px; height: 34px; margin-bottom: 2px; display: grid; place-items: center; border: 1px solid #dfd7ca; border-radius: 50%; background: transparent; cursor: pointer; transition: color .2s ease, background .2s ease; }
 .round-arrow:hover { color: #fff; background: var(--ibook-ink); }
 .featured-book { position: relative; min-height: 309px; overflow: hidden; border-radius: 13px; background: #776945; box-shadow: 0 7px 19px rgba(49,39,20,.1); }
-.featured-image { position: absolute; inset: 0; }
+.featured-image { position: absolute; inset: 0; padding: 0; overflow: hidden; border: 0; background: transparent; cursor: pointer; }
 .featured-image::after { position: absolute; content: ''; inset: 28% 0 0; background: linear-gradient(180deg, transparent 0%, rgba(21,23,18,.16) 21%, rgba(21,23,18,.85) 100%); }
-.featured-image img { width: 100%; height: 100%; object-fit: cover; object-position: center 46%; }
+.featured-image img { width: 100%; height: 100%; object-fit: cover; object-position: center 54%; }
 .featured-badge { position: absolute; z-index: 1; top: 14px; left: 15px; padding: 6px 9px; display: inline-flex; align-items: center; gap: 5px; color: var(--ibook-ink); background: rgba(251,248,242,.91); font-size: 8px; font-weight: 700; letter-spacing: .1em; }
 .feature-bookmark { position: absolute; z-index: 1; top: 12px; right: 13px; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; color: #fff; background: rgba(49,47,40,.45); cursor: pointer; }
 .featured-details { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; padding: 18px 20px; display: flex; align-items: end; justify-content: space-between; gap: 16px; color: #fff; }
@@ -68,6 +68,7 @@
 .featured-copy h2 { margin-top: 5px; color: #fff; font-size: clamp(22px, 3vw, 31px); line-height: 1.08; }
 .featured-copy p { margin-top: 6px; color: rgba(255,255,255,.76); font-size: 10px; }
 .featured-listen a { min-width: 143px; min-height: 48px; padding: 0 10px; display: flex; align-items: center; gap: 8px; color: var(--ibook-ink); background: rgba(251,248,242,.96); }
+.featured-listen button { min-width: 143px; min-height: 48px; padding: 0 10px; display: flex; align-items: center; gap: 8px; border: 0; color: var(--ibook-ink); background: rgba(251,248,242,.96); text-align: left; cursor: pointer; }
 .listen-play { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--ibook-gold); }
 .featured-listen a > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
 .featured-listen strong { font-size: 9px; font-weight: 700; }
@@ -81,7 +82,7 @@
 .popular-list { border-top: 1px solid var(--ibook-rule); }
 .popular-row { width: 100%; min-height: 67px; padding: 8px 1px; display: flex; align-items: center; gap: 11px; border: 0; border-bottom: 1px solid #eee8dd; background: transparent; text-align: left; cursor: pointer; transition: background .18s ease; }
 .popular-row:hover { background: #f7f2e8; }
-.popular-thumb { width: 43px; height: 49px; display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; color: rgba(255,255,255,.84); box-shadow: inset 4px 0 6px rgba(0,0,0,.13); }
+.popular-thumb { width: 43px; height: 49px; display: block; flex: 0 0 auto; overflow: hidden; object-fit: cover; box-shadow: inset 4px 0 6px rgba(0,0,0,.13); }
 .popular-cover-one { background: linear-gradient(140deg, #3c5963, #a28e63); }
 .popular-cover-two { background: linear-gradient(145deg, #8d5b49, #382f32); }
 .popular-cover-three { background: linear-gradient(145deg, #7e897e, #343a36); }
@@ -90,6 +91,7 @@
 .popular-copy > strong { max-width: 100%; overflow: hidden; color: #393731; font-family: 'DM Serif Display', Georgia, serif; font-size: 12px; font-weight: 400; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 .popular-copy > small { margin-top: 2px; color: #8e8a82; font-size: 8px; }
 .popular-rating { margin-top: 3px; display: flex; align-items: center; gap: 2px; color: var(--ibook-gold); }
+.popular-rating { font-size: 8px; }
 .popular-rating > small { margin-left: 4px; color: #a09a8f; font-size: 7px; }
 .popular-chevron { color: #a8a092; }
 .home-bottom-callout { margin-top: 17px; padding: 11px 13px; display: flex; align-items: center; gap: 10px; background: var(--ibook-cream); }
@@ -106,7 +108,7 @@
 .category-chip { min-height: 33px; padding: 0 13px; border: 1px solid #e7dece; border-radius: 9px; color: #656057; background: #fffdf9; font-size: 10px; white-space: nowrap; cursor: pointer; transition: border .18s ease, background .18s ease, color .18s ease; }
 .category-chip:hover, .category-chip.is-active { border-color: #bfa054; background: #f5efe1; }
 .search-summary { margin: -8px 0 15px; color: #89847a; font-size: 10px; }
-.market-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.market-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
 .market-book-card { min-width: 0; padding: 9px; border: 1px solid transparent; border-radius: 11px; background: #f4efe4; transition: border .18s ease, transform .18s ease; }
 .market-book-card:hover { transform: translateY(-2px); border-color: #e4d6b6; }
 .market-art { position: relative; width: 100%; height: 174px; padding: 0; display: block; overflow: hidden; border: 0; border-radius: 8px; background: #e2d7c1; cursor: pointer; }
@@ -141,11 +143,12 @@
 .book-name-price h1 { margin-top: 6px; font-size: clamp(25px, 3vw, 34px); line-height: 1.04; }
 .book-byline { margin-top: 6px !important; color: #858585; font-size: 10px; }
 .book-byline strong { color: #5b5852; font-weight: 500; }
-.book-price { padding-bottom: 2px; color: #34322e; font-size: 18px; font-weight: 600; white-space: nowrap; }
+.book-subtitle { margin-top: 5px !important; color: #75684f; font-size: 10px; font-style: italic; }
+.book-price { max-width: 115px; padding-bottom: 2px; color: #34322e; font-size: 14px; font-weight: 600; text-align: right; }
 .book-facts { margin-top: 18px; display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
 .book-facts > div { min-height: 55px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid #e7dece; border-radius: 8px; background: #fdfaf4; }
 .book-facts span { color: #8d8981; font-size: 8px; }
-.book-facts strong { color: #48453f; font-size: 10px; font-weight: 600; }
+.book-facts strong { color: #48453f; font-size: 8px; font-weight: 600; line-height: 1.25; text-align: center; }
 .detail-tabs { margin-top: 19px; display: flex; align-items: center; justify-content: space-between; gap: 3px; border-bottom: 1px solid var(--ibook-rule); }
 .detail-tab { position: relative; min-height: 33px; padding: 0 5px; border: 0; color: #85817a; background: transparent; font-size: 9px; cursor: pointer; }
 .detail-tab::after { position: absolute; content: ''; height: 1px; right: 4px; bottom: -1px; left: 4px; background: transparent; }
@@ -385,9 +388,23 @@
 .instagram-order-link:hover { background: #704e3d; }
 .finish-order { width: 100%; margin-top: 8px; }
 
+.store-news { margin-top: 30px; padding-top: 21px; border-top: 1px solid var(--ibook-rule); }
+.store-news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.store-news-card { min-width: 0; min-height: 102px; padding: 13px; display: flex; align-items: flex-start; gap: 10px; background: #f4efe4; }
+.store-news-icon { width: 30px; height: 30px; display: grid; flex: 0 0 auto; place-items: center; color: #fff; background: var(--ibook-gold); }
+.store-news-card h3 { font-size: 12px; line-height: 1.25; }
+.store-news-card p { margin-top: 6px; color: #7b766d; font-size: 9px; line-height: 1.5; }
+.featured-listen button:hover { background: #fff; }
+.book-facts > div { padding: 4px; }
+.market-card-copy .market-title { font-family: 'Kantumruy Pro', Arial, sans-serif; font-size: 12px; font-weight: 600; }
+.market-buy-row > strong { font-size: 9px; }
+.market-buy-row .buy-button { white-space: nowrap; }
+
 @media (max-width: 780px) {
   .cart-popover { width: min(345px, calc(100vw - 28px)); }
   .detail-shop-note { align-items: center; }
+  .store-news-grid { grid-template-columns: 1fr; }
+  .store-news-card { min-height: 0; }
 }
 
 @media (max-width: 560px) {
@@ -427,4 +444,20 @@
   .checkout-cancel, .checkout-submit { min-height: 36px; padding-inline: 10px; }
   .order-ready > p { font-size: 9px; }
   .order-ready textarea { min-height: 126px; }
+  .featured-book { min-height: 290px; }
+  .featured-image img { object-position: center 52%; }
+  .featured-details { padding: 14px 13px; align-items: end; }
+  .featured-copy h2 { max-width: 210px; font-size: 23px; }
+  .featured-copy p { max-width: 205px; }
+  .featured-listen button { min-width: 100px; min-height: 40px; padding: 0 7px; gap: 5px; }
+  .featured-listen button .listen-play { width: 25px; height: 25px; }
+  .featured-listen strong { font-size: 8px; }
+  .featured-listen small { font-size: 7px; }
+  .book-name-price { align-items: flex-start; }
+  .book-price { max-width: 104px; font-size: 11px; }
+  .book-facts { gap: 4px; }
+  .book-facts > div { min-height: 56px; }
+  .book-facts strong { font-size: 7px; }
+  .store-news { margin-top: 24px; padding-top: 17px; }
+  .store-news-card { padding: 10px; }
 }
