@@ -120,8 +120,8 @@
 .market-author { display: block; overflow: hidden; color: #888278; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 .market-buy-row { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .market-buy-row > strong { color: #504c45; font-size: 11px; font-weight: 500; }
-.buy-button { min-width: 51px; min-height: 26px; padding: 0 11px; display: grid; place-items: center; color: #fff !important; border-radius: 4px; background: var(--ibook-ink); font-size: 9px; transition: background .18s ease; }
-.buy-button:hover { background: #a68b4b; }
+.ibook-site .market-buy-row .buy-button { min-width: 51px; min-height: 26px; padding: 0 11px; display: grid; place-items: center; border: 0; border-radius: 4px; color: #fff !important; background: #2f2f2f; font-size: 9px; transition: background .18s ease; }
+.ibook-site .market-buy-row .buy-button:hover, .ibook-site .market-buy-row .buy-button:focus-visible, .ibook-site .market-buy-row .buy-button:active { color: #fff !important; background: #876727; }
 .market-note { margin-top: 25px; padding: 11px 13px; display: flex; align-items: center; gap: 9px; background: #f5efe1; }
 .market-note > span { width: 28px; height: 28px; display: grid; flex: 0 0 auto; place-items: center; color: #fff; background: #bfa054; }
 .market-note p { color: #777168; font-size: 9px; }
