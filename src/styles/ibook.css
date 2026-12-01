@@ -356,8 +356,8 @@
 
 .detail-shop-note { flex-wrap: wrap; }
 .detail-shop-note > p { flex: 1; }
-.detail-add-button { min-height: 31px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; border: 0; color: #fff; background: var(--ibook-ink); font-size: 8px; cursor: pointer; }
-.detail-add-button:hover { background: #a68b4b; }
+.ibook-site .detail-shop-note .detail-add-button { min-height: 31px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; border: 0; color: #2f2f2f; background: #bfa054; font-size: 8px; cursor: pointer; }
+.ibook-site .detail-shop-note .detail-add-button:hover, .ibook-site .detail-shop-note .detail-add-button:focus-visible { color: #2f2f2f; background: #a68b4b; }
 .cart-toast { position: fixed; z-index: 25; right: 20px; bottom: 20px; min-height: 42px; padding: 0 14px; display: flex; align-items: center; gap: 8px; color: #fff; background: #2f2f2f; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 10px; animation: toast-in .18s ease both; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
