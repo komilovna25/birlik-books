@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
   ArrowLeft,
@@ -64,17 +64,25 @@ export function IbookStore() {
   const [orderMessage, setOrderMessage] = useState("");
   const [orderCopied, setOrderCopied] = useState(false);
   const t = { ...copyByLanguage[language], ...ibookExtraCopy[language] };
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = `${t.tagline} | iBook`;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t.tagline);
+  }, [language, t.tagline]);
   const cartCount = cart.reduce((sum, entry) => sum + entry.quantity, 0);
   const cartTotal = cart.reduce((sum, entry) => sum + (entry.book.price ?? 0) * entry.quantity, 0);
   const cartHasUnknownPrice = cart.some((entry) => entry.book.price === null);
-  const displayPrice = (price: number | null) => price === null ? t.priceInquiry : `${price.toLocaleString("uz-UZ")} so‘m`;
-  const displayTotal = cartHasUnknownPrice ? t.pricePending : `${cartTotal.toLocaleString("uz-UZ")} so‘m`;
+  const numberLocale = language === "uz" ? "uz-UZ" : language === "ru" ? "ru-RU" : "en-US";
+  const bookCopy = (book: IbookBook) => book.translations[language];
+  const bookTitle = (book: IbookBook) => bookCopy(book).title;
+  const displayPrice = (price: number | null) => price === null ? t.priceInquiry : `${price.toLocaleString(numberLocale)} ${t.currency}`;
+  const displayTotal = cartHasUnknownPrice ? t.pricePending : `${cartTotal.toLocaleString(numberLocale)} ${t.currency}`;
 
   const visibleBooks = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("uz");
+    const query = search.trim().toLocaleLowerCase(language);
     return marketBooks.filter((book) => (activeCategory === "all" || book.category === activeCategory)
-      && (!query || `${book.title} ${book.author}`.toLocaleLowerCase("uz").includes(query)));
-  }, [activeCategory, search]);
+      && (!query || Object.values(book.translations).some((copy) => `${copy.title} ${copy.author}`.toLocaleLowerCase(language).includes(query))));
+  }, [activeCategory, language, search]);
 
   const showBookInfo = (book: IbookBook) => {
     setActiveBook(book);
@@ -107,7 +115,7 @@ export function IbookStore() {
       `${t.phone}: ${customerPhone.trim()}`,
       `${t.address}: ${customerAddress.trim()}`,
       `${t.cart}:`,
-      ...cart.map(({ book, quantity }) => `• ${book.title} — ${book.author} × ${quantity} · ${displayPrice(book.price)}`),
+      ...cart.map(({ book, quantity }) => `• ${bookTitle(book)} — ${bookCopy(book).author} × ${quantity} · ${displayPrice(book.price)}`),
       `${t.total}: ${displayTotal}`,
       customerNote.trim() ? `${t.note}: ${customerNote.trim()}` : "",
     ].filter(Boolean).join("\n");
@@ -146,7 +154,7 @@ export function IbookStore() {
     <div className="ibook-site">
       <div className="ibook-topline">
         <span>{t.tagline}</span>
-        <a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={14} aria-hidden="true" /> 150 ming kuzatuvchi <ArrowUpRight size={13} aria-hidden="true" /></a>
+        <a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={14} aria-hidden="true" /> {t.followersCount} <ArrowUpRight size={13} aria-hidden="true" /></a>
       </div>
 
       <header className="ibook-header">
@@ -163,9 +171,9 @@ export function IbookStore() {
           <div className="header-dropdown language-dropdown">
             <button className="language-toggle" type="button" aria-label={`${t.language}: ${language.toUpperCase()}`} aria-expanded={languageOpen} onClick={() => { setLanguageOpen((open) => !open); setCartOpen(false); }}><span>{language.toUpperCase()}</span><ChevronDown size={13} /></button>
             {languageOpen && <div className="language-menu" role="menu" aria-label={t.language}>
-              <button type="button" role="menuitem" lang="uz" onClick={() => { setLanguage("uz"); setLanguageOpen(false); }}>O‘zbekcha <span>{language === "uz" ? "✓" : ""}</span></button>
-              <button type="button" role="menuitem" lang="ru" onClick={() => { setLanguage("ru"); setLanguageOpen(false); }}>Русский <span>{language === "ru" ? "✓" : ""}</span></button>
-              <button type="button" role="menuitem" lang="en" onClick={() => { setLanguage("en"); setLanguageOpen(false); }}>English <span>{language === "en" ? "✓" : ""}</span></button>
+              <button type="button" role="menuitem" lang="uz" onClick={() => { setLanguage("uz"); setLanguageOpen(false); }}>{t.uzbek} <span>{language === "uz" ? "✓" : ""}</span></button>
+              <button type="button" role="menuitem" lang="ru" onClick={() => { setLanguage("ru"); setLanguageOpen(false); }}>{t.russian} <span>{language === "ru" ? "✓" : ""}</span></button>
+              <button type="button" role="menuitem" lang="en" onClick={() => { setLanguage("en"); setLanguageOpen(false); }}>{t.english} <span>{language === "en" ? "✓" : ""}</span></button>
             </div>}
           </div>
           <div className="header-dropdown cart-dropdown">
@@ -175,8 +183,8 @@ export function IbookStore() {
               {cart.length === 0 ? <div className="cart-empty"><ShoppingBag size={23} /><p>{t.cartEmpty}</p><button type="button" onClick={() => { setScreen("explore"); setCartOpen(false); }}>{t.continueShopping}</button></div> : <>
                 <div className="cart-lines">{cart.map(({ book, quantity }) => <article className="cart-line" key={book.id}>
                   <img src={bookImage(book.image)} alt="" />
-                  <div className="cart-line-copy"><strong>{book.title}</strong><span>{book.author}</span><b>{displayPrice(book.price)}</b><div className="quantity-control"><button type="button" aria-label={t.decrease} onClick={() => updateQuantity(book.id, -1)}><Minus size={12} /></button><span>{quantity}</span><button type="button" aria-label={t.increase} onClick={() => updateQuantity(book.id, 1)}><Plus size={12} /></button></div></div>
-                  <button className="remove-cart-item" type="button" aria-label={`${t.remove}: ${book.title}`} onClick={() => setCart((items) => items.filter((entry) => entry.book.id !== book.id))}><Trash2 size={15} /><span>{t.remove}</span></button>
+                  <div className="cart-line-copy"><strong>{bookTitle(book)}</strong><span>{bookCopy(book).author}</span><b>{displayPrice(book.price)}</b><div className="quantity-control"><button type="button" aria-label={t.decrease} onClick={() => updateQuantity(book.id, -1)}><Minus size={12} /></button><span>{quantity}</span><button type="button" aria-label={t.increase} onClick={() => updateQuantity(book.id, 1)}><Plus size={12} /></button></div></div>
+                  <button className="remove-cart-item" type="button" aria-label={`${t.remove}: ${bookTitle(book)}`} onClick={() => setCart((items) => items.filter((entry) => entry.book.id !== book.id))}><Trash2 size={15} /><span>{t.remove}</span></button>
                 </article>)}</div>
                 <div className="cart-total"><span>{t.total}</span><strong>{displayTotal}</strong></div>
                 <button className="cart-checkout" type="button" onClick={() => { setCheckoutOpen(true); setCartOpen(false); setOrderMessage(""); }}>{t.checkout} <ArrowRight size={15} /></button>
@@ -190,16 +198,16 @@ export function IbookStore() {
         {screen === "home" && <section className="home-screen" aria-labelledby="home-heading">
           <div className="page-title-row"><div><span className="screen-kicker">{t.chosenBooks}</span><h1 id="home-heading">{t.homeTitle}</h1></div><button className="round-arrow" type="button" onClick={() => setScreen("explore")} aria-label={t.goToMarket}><ArrowRight size={18} /></button></div>
           <article className="featured-book">
-            <button className="featured-image" type="button" onClick={() => showBookInfo(featuredBook)} aria-label={`${featuredBook.title} — ${t.navBookInfo}`}><img src={bookImage(featuredBook.image)} alt="O‘smir romanining Tirilish nashriyotidagi muqovasi" /></button>
+            <button className="featured-image" type="button" onClick={() => showBookInfo(featuredBook)} aria-label={`${bookTitle(featuredBook)} — ${t.navBookInfo}`}><img src={bookImage(featuredBook.image)} alt={t.featuredBookCover} /></button>
             <span className="featured-badge"><BookOpen size={12} /> {t.fiction}</span>
             <button className="feature-bookmark" type="button" aria-label={saved ? t.unsave : t.saved} onClick={() => setSaved((value) => !value)}><Bookmark size={17} fill={saved ? "currentColor" : "none"} /></button>
-            <div className="featured-details"><div className="featured-copy"><span>{t.readersPicks}</span><h2>{featuredBook.title}</h2><p>{featuredBook.subtitle} · {featuredBook.author}</p></div><div className="featured-listen"><button type="button" onClick={() => showBookInfo(featuredBook)}><span className="listen-play"><BookOpen size={15} /></span><span><strong>{t.bookInfo}</strong><small>{t.viewBook}</small></span><ArrowRight size={16} /></button></div></div>
+            <div className="featured-details"><div className="featured-copy"><span>{t.readersPicks}</span><h2>{bookTitle(featuredBook)}</h2><p>{bookCopy(featuredBook).subtitle} · {bookCopy(featuredBook).author}</p></div><div className="featured-listen"><button type="button" onClick={() => showBookInfo(featuredBook)}><span className="listen-play"><BookOpen size={15} /></span><span><strong>{t.bookInfo}</strong><small>{t.viewBook}</small></span><ArrowRight size={16} /></button></div></div>
           </article>
 
           <div className="subsection-heading"><div><span className="screen-kicker">{t.readersPicks}</span><h2>{t.popularBooks}</h2></div><button type="button" className="view-all" onClick={() => setScreen("explore")}>{t.exploreAll} <ChevronRight size={15} /></button></div>
           <div className="popular-list">{marketBooks.slice(0, 4).map((book) => <button type="button" className="popular-row" key={book.id} onClick={() => showBookInfo(book)}>
             <img className="popular-thumb" src={bookImage(book.image)} alt="" />
-            <span className="popular-copy"><strong>{book.title}</strong><small>{book.author}</small><span className="popular-rating">{book.category === "badiiy" ? t.fiction : t.educational}</span></span>
+            <span className="popular-copy"><strong>{bookTitle(book)}</strong><small>{bookCopy(book).author}</small><span className="popular-rating">{book.category === "badiiy" ? t.fiction : t.educational}</span></span>
             <ChevronRight className="popular-chevron" size={16} />
           </button>)}</div>
 
@@ -208,8 +216,8 @@ export function IbookStore() {
           <section className="instagram-picks" aria-labelledby="instagram-picks-heading">
             <div className="instagram-picks-heading"><div><span className="screen-kicker">{t.instagramPicks}</span><h2 id="instagram-picks-heading">{t.instagramPicksTitle}</h2></div><a href={instagramUrl} target="_blank" rel="noreferrer" aria-label={t.followInstagram}><Instagram size={17} /><ArrowUpRight size={14} /></a></div>
             <div className="instagram-picks-grid">
-              <a className="instagram-pick-card" href={instagramUrl} target="_blank" rel="noreferrer"><img src={bookImage("ibook-instagram-1.jpg")} alt={t.instagramPickCaption} /><span><Instagram size={13} /> @ibook.uz · Kitob tavsiyasi</span></a>
-              <a className="instagram-pick-card" href={instagramUrl} target="_blank" rel="noreferrer"><img src={bookImage("ibook-instagram-2.jpg")} alt={t.instagramPickCaption} /><span><Instagram size={13} /> @ibook.uz · Kitob tavsiyasi</span></a>
+              <a className="instagram-pick-card" href={instagramUrl} target="_blank" rel="noreferrer"><img src={bookImage("ibook-instagram-1.jpg")} alt={t.instagramPickCaption} /><span><Instagram size={13} /> @ibook.uz · {t.instagramPostLabel}</span></a>
+              <a className="instagram-pick-card" href={instagramUrl} target="_blank" rel="noreferrer"><img src={bookImage("ibook-instagram-2.jpg")} alt={t.instagramPickCaption} /><span><Instagram size={13} /> @ibook.uz · {t.instagramPostLabel}</span></a>
             </div>
           </section>
 
@@ -228,8 +236,8 @@ export function IbookStore() {
           <div className="category-chips" role="group" aria-label={t.exploreTitle}>{marketCategories.map((category) => <button type="button" key={category.id} className={activeCategory === category.id ? "category-chip is-active" : "category-chip"} onClick={() => setActiveCategory(category.id)} aria-pressed={activeCategory === category.id}>{t[category.key]}</button>)}</div>
           {search && <p className="search-summary">“{search}” {visibleBooks.length} {t.searchCount}</p>}
           <div className="market-grid">{visibleBooks.map((book) => <article className="market-book-card" key={book.id}>
-            <button className="market-art" type="button" onClick={() => showBookInfo(book)} aria-label={`${book.title} — ${t.navBookInfo}`}><img src={bookImage(book.image)} alt={`${book.title} kitob muqovasi`} /><span className="market-audio-mark"><BookOpen size={13} /></span></button>
-            <div className="market-card-copy"><button type="button" className="market-title" onClick={() => showBookInfo(book)}>{book.title}</button><span className="market-author">{t.tabAuthor}: {book.author}</span><div className="market-buy-row"><strong>{displayPrice(book.price)}</strong><button type="button" className="buy-button" onClick={() => addToCart(book)}>{t.addToCart}</button></div></div>
+            <button className="market-art" type="button" onClick={() => showBookInfo(book)} aria-label={`${bookTitle(book)} — ${t.navBookInfo}`}><img src={bookImage(book.image)} alt={`${bookTitle(book)} ${t.bookCover}`} /><span className="market-audio-mark"><BookOpen size={13} /></span></button>
+            <div className="market-card-copy"><button type="button" className="market-title" onClick={() => showBookInfo(book)}>{bookTitle(book)}</button><span className="market-author">{t.tabAuthor}: {bookCopy(book).author}</span><div className="market-buy-row"><strong>{displayPrice(book.price)}</strong><button type="button" className="buy-button" onClick={() => addToCart(book)}>{t.addToCart}</button></div></div>
           </article>)}</div>
           {visibleBooks.length === 0 && <div className="empty-search"><Search size={20} /><p>{search ? t.emptySearch : t.emptyCategory}</p></div>}
           <div className="market-note"><span><BookOpen size={16} /></span><p>{t.availability} <a href={instagramUrl} target="_blank" rel="noreferrer">{t.storeInstagram}</a>.</p></div>
@@ -238,16 +246,16 @@ export function IbookStore() {
         {screen === "book-info" && <section className="book-info-screen" aria-labelledby="book-info-heading">
           <div className="book-info-topline"><button type="button" className="back-button" onClick={() => setScreen("explore")}><ArrowLeft size={17} /> <span>{t.navExplore}</span></button><span className="screen-kicker">{t.bookInfo}</span><button className="icon-button detail-bookmark" type="button" onClick={() => setSaved((value) => !value)} aria-label={saved ? t.unsave : t.saved}><Bookmark size={19} fill={saved ? "currentColor" : "none"} /></button></div>
           <div className="book-info-layout">
-            <div className="detail-art-wrap"><img className="detail-art" src={bookImage(activeBook.image)} alt={`${activeBook.title} kitob muqovasi`} /><span className="detail-art-caption"><BookOpen size={14} /> {activeBook.publisher}</span></div>
+            <div className="detail-art-wrap"><img className="detail-art" src={bookImage(activeBook.image)} alt={`${bookTitle(activeBook)} ${t.bookCover}`} /><span className="detail-art-caption"><BookOpen size={14} /> {activeBook.publisher}</span></div>
             <div className="book-information">
-              <div className="book-name-price"><div><span className="screen-kicker">{categoryLabels[activeBook.category]}</span><h1 id="book-info-heading">{activeBook.title}</h1>{activeBook.subtitle && <p className="book-subtitle">{activeBook.subtitle}</p>}<p className="book-byline">{t.tabAuthor}: <strong>{activeBook.author}</strong></p></div><strong className="book-price">{displayPrice(activeBook.price)}</strong></div>
-              <div className="book-facts"><div><span>{t.publisher}</span><strong>{activeBook.publisher}</strong></div><div><span>{t.released}</span><strong>{activeBook.editionYear}</strong></div><div><span>{t.pages}</span><strong>{activeBook.pageCount}</strong></div></div>
+              <div className="book-name-price"><div><span className="screen-kicker">{categoryLabels[activeBook.category]}</span><h1 id="book-info-heading">{bookTitle(activeBook)}</h1>{bookCopy(activeBook).subtitle && <p className="book-subtitle">{bookCopy(activeBook).subtitle}</p>}<p className="book-byline">{t.tabAuthor}: <strong>{bookCopy(activeBook).author}</strong></p></div><strong className="book-price">{displayPrice(activeBook.price)}</strong></div>
+              <div className="book-facts"><div><span>{t.publisher}</span><strong>{activeBook.publisher}</strong></div><div><span>{t.released}</span><strong>{activeBook.editionYear ?? t.askStore}</strong></div><div><span>{t.pages}</span><strong>{activeBook.pageCount ?? t.askStore}</strong></div></div>
               <div className="detail-tabs" role="tablist" aria-label={t.navBookInfo}>{(["Synopsis", "Details", "Author", "Review"] as InfoTab[]).map((tab) => <button role="tab" type="button" key={tab} className={activeTab === tab ? "detail-tab is-active" : "detail-tab"} aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)}>{tabLabels[tab]}</button>)}</div>
               <div className="detail-tab-content" role="tabpanel">
-                {activeTab === "Synopsis" && <p>{activeBook.synopsis}</p>}
-                {activeTab === "Details" && <p>{activeBook.details}</p>}
-                {activeTab === "Author" && <p>{activeBook.authorInfo}</p>}
-                {activeTab === "Review" && <p>{activeBook.reviewInfo}</p>}
+                {activeTab === "Synopsis" && <p>{bookCopy(activeBook).synopsis}</p>}
+                {activeTab === "Details" && <p>{bookCopy(activeBook).details}</p>}
+                {activeTab === "Author" && <p>{bookCopy(activeBook).authorInfo}</p>}
+                {activeTab === "Review" && <p>{bookCopy(activeBook).reviewInfo}</p>}
               </div>
               <div className="book-actions"><button className="start-reading" type="button" onClick={() => addToCart(activeBook)}><ShoppingBag size={15} /> {t.addToCart}</button><a className="play-audio" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={15} /> {t.askAboutBook} <ArrowUpRight size={13} /></a></div>
             </div>
@@ -256,7 +264,7 @@ export function IbookStore() {
         </section>}
       </main>
 
-      <footer className="ibook-footer ibook-wrap"><div className="footer-locations"><MapPin size={14} /><span>Chilonzor, Shuhrat chorrahasi</span><i /><span>Chorsu, Toshkent kitob markazi</span></div><a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={15} /> @ibook.uz <ArrowUpRight size={13} /></a></footer>
+      <footer className="ibook-footer ibook-wrap"><div className="footer-locations" aria-label={t.shopLocations}><MapPin size={14} /><span>{t.locationChilonzor}</span><i /><span>{t.locationChorsu}</span></div><a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={15} /> @ibook.uz <ArrowUpRight size={13} /></a></footer>
 
       <nav className="mobile-bottom-nav" aria-label={t.navExplore}>
         <button type="button" className={screen === "home" ? "bottom-nav-item is-active" : "bottom-nav-item"} onClick={() => setScreen("home")}><Home size={18} /><span>{t.navHome}</span></button>
@@ -272,7 +280,7 @@ export function IbookStore() {
           <button className="checkout-close" type="button" onClick={() => setCheckoutOpen(false)} aria-label={t.close}><X size={18} /></button>
           {!orderMessage ? <>
             <span className="screen-kicker">{t.cart}</span><h2 id="checkout-heading">{t.checkoutTitle}</h2><p className="checkout-hint">{t.checkoutHint}</p>
-            <div className="checkout-summary">{cart.map(({ book, quantity }) => <div key={book.id}><span>{book.title} × {quantity}</span><strong>{displayPrice(book.price)}</strong></div>)}<div className="checkout-grand-total"><span>{t.total}</span><strong>{displayTotal}</strong></div></div>
+            <div className="checkout-summary">{cart.map(({ book, quantity }) => <div key={book.id}><span>{bookTitle(book)} × {quantity}</span><strong>{displayPrice(book.price)}</strong></div>)}<div className="checkout-grand-total"><span>{t.total}</span><strong>{displayTotal}</strong></div></div>
             <form className="checkout-form" onSubmit={prepareOrder}>
               <label>{t.name}<input required minLength={2} value={customerName} onChange={(event) => setCustomerName(event.target.value)} /></label>
               <label>{t.phone}<input required type="tel" minLength={5} value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="+998 90 123 45 67" /></label>

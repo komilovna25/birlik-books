@@ -8,7 +8,15 @@ export const ibookExtraCopy: Record<Language, {
   pricePending: string;
   askStore: string;
   viewBook: string;
+  currency: string;
   publisher: string;
+  followersCount: string;
+  bookCover: string;
+  featuredBookCover: string;
+  instagramPostLabel: string;
+  shopLocations: string;
+  locationChilonzor: string;
+  locationChorsu: string;
   newsKicker: string;
   newsTitle: string;
   newsArrivalTitle: string;
@@ -26,7 +34,15 @@ export const ibookExtraCopy: Record<Language, {
     pricePending: "Narxi buyurtmada aniqlanadi",
     askStore: "Do‘kondan so‘rang",
     viewBook: "Ma’lumotlarini ko‘rish",
+    currency: "so‘m",
     publisher: "Nashriyot",
+    followersCount: "150 ming kuzatuvchi",
+    bookCover: "kitob muqovasi",
+    featuredBookCover: "O‘smir romanining Tirilish nashriyotidagi muqovasi",
+    instagramPostLabel: "Kitob tavsiyasi",
+    shopLocations: "Do‘konlarimiz manzillari",
+    locationChilonzor: "Chilonzor, Shuhrat chorrahasi",
+    locationChorsu: "Chorsu, Toshkent kitob markazi",
     newsKicker: "IBOOK YANGILIKLARI",
     newsTitle: "Kitob va do‘kon yangiliklari",
     newsArrivalTitle: "Yangi kitoblar katalogda",
@@ -44,7 +60,15 @@ export const ibookExtraCopy: Record<Language, {
     pricePending: "Цена уточняется при заказе",
     askStore: "Спросите в магазине",
     viewBook: "Посмотреть книгу",
+    currency: "сум",
     publisher: "Издательство",
+    followersCount: "150 тыс. подписчиков",
+    bookCover: "обложка книги",
+    featuredBookCover: "Обложка романа «Подросток» издательства Tirilish",
+    instagramPostLabel: "Рекомендация книги",
+    shopLocations: "Адреса наших магазинов",
+    locationChilonzor: "Чиланзар, перекрёсток Шухрат",
+    locationChorsu: "Чорсу, книжный центр Ташкента",
     newsKicker: "НОВОСТИ IBOOK",
     newsTitle: "Новости книг и магазина",
     newsArrivalTitle: "Новые книги в каталоге",
@@ -62,7 +86,15 @@ export const ibookExtraCopy: Record<Language, {
     pricePending: "Price confirmed with the order",
     askStore: "Ask the shop",
     viewBook: "View book details",
+    currency: "UZS",
     publisher: "Publisher",
+    followersCount: "150K followers",
+    bookCover: "book cover",
+    featuredBookCover: "Cover of The Adolescent from Tirilish publishing",
+    instagramPostLabel: "Book recommendation",
+    shopLocations: "Our shop locations",
+    locationChilonzor: "Chilonzor, Shuhrat crossroads",
+    locationChorsu: "Chorsu, Tashkent Book Centre",
     newsKicker: "IBOOK NEWS",
     newsTitle: "Bookshop updates",
     newsArrivalTitle: "New books in the catalogue",
